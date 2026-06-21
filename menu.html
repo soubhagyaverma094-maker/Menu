@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Spice Garden Restaurant - Authentic Indian Cuisine. View our full menu with starters, main course, breads, rice, Chinese, beverages and desserts.">
+<meta name="theme-color" content="#1A1A1A">
+<title>Spice Garden | Digital Menu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root {
+    --gold: #F59E0B;
+    --gold-light: #FDE68A;
+    --crimson: #DC2626;
+    --charcoal: #1A1A1A;
+    --card-bg: #FFFFFF;
+    --cream: #FFF8F0;
+    --sage: #6B7280;
+    --surface: #F9FAFB;
+  }
+
+  * { box-sizing: border-box; }
+  body { font-family: 'Inter', sans-serif; background: var(--cream); color: var(--charcoal); margin: 0; }
+
+  /* ── Header ── */
+  .site-header { background: var(--charcoal); color: white; padding: 20px 16px 16px; }
+  .logo-ring { width: 72px; height: 72px; border-radius: 50%; border: 3px solid var(--gold); object-fit: cover; background: #333; display: flex; align-items: center; justify-content: center; font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 700; color: var(--gold); flex-shrink: 0; }
+  .restaurant-name { font-family: 'Playfair Display', serif; font-size: clamp(22px, 5vw, 30px); font-weight: 700; line-height: 1.1; }
+  .tagline { color: var(--gold); font-size: 12px; font-weight: 500; letter-spacing: 2px; text-transform: uppercase; margin-top: 2px; }
+  .header-meta span { font-size: 12px; color: #9CA3AF; display: flex; align-items: center; gap: 4px; }
+
+  /* ── Sticky search + categories ── */
+  .sticky-bar { position: sticky; top: 0; z-index: 50; background: white; box-shadow: 0 2px 12px rgba(0,0,0,0.08); }
+  .search-wrap { position: relative; }
+  .search-wrap svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #9CA3AF; }
+  #searchInput { width: 100%; padding: 10px 12px 10px 38px; border: 1.5px solid #E5E7EB; border-radius: 10px; font-size: 14px; font-family: 'Inter', sans-serif; outline: none; transition: border-color 0.2s; background: var(--surface); }
+  #searchInput:focus { border-color: var(--gold); }
+
+  /* ── Category pills ── */
+  .cat-scroll { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; -ms-overflow-style: none; }
+  .cat-scroll::-webkit-scrollbar { display: none; }
+  .cat-pill { flex-shrink: 0; padding: 7px 16px; border-radius: 50px; border: 1.5px solid #E5E7EB; font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.2s; white-space: nowrap; background: white; color: var(--sage); }
+  .cat-pill:hover { border-color: var(--gold); color: var(--charcoal); }
+  .cat-pill.active { background: var(--charcoal); color: white; border-color: var(--charcoal); }
+
+  /* ── Section headings ── */
+  .section-heading { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 600; padding: 20px 16px 8px; display: flex; align-items: center; gap: 10px; }
+  .section-heading::after { content: ''; flex: 1; height: 1px; background: linear-gradient(to right, #E5E7EB, transparent); }
+  .section-emoji { font-size: 18px; }
+
+  /* ── Menu cards ── */
+  .menu-grid { display: grid; grid-template-columns: 1fr; gap: 0; }
+  @media (min-width: 640px) { .menu-grid { grid-template-columns: 1fr 1fr; gap: 0; } }
+  @media (min-width: 1024px) { .menu-grid { grid-template-columns: 1fr 1fr 1fr; } }
+
+  .menu-card { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid #F3F4F6; background: white; cursor: default; transition: all 0.2s; position: relative; overflow: hidden; }
+  .menu-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--gold); transform: scaleY(0); transform-origin: bottom; transition: transform 0.25s ease; }
+  .menu-card:hover { background: var(--cream); }
+  .menu-card:hover::before { transform: scaleY(1); }
+  .menu-card.out-of-stock { opacity: 0.5; }
+  .menu-card.out-of-stock .oos-badge { display: inline-block; }
+
+  .food-img { width: 80px; height: 80px; border-radius: 10px; object-fit: cover; flex-shrink: 0; background: #F3F4F6; }
+  .food-img-placeholder { width: 80px; height: 80px; border-radius: 10px; flex-shrink: 0; background: linear-gradient(135deg, #FDE68A 0%, #FCA5A5 100%); display: flex; align-items: center; justify-content: center; font-size: 28px; }
+
+  .card-body { flex: 1; min-width: 0; }
+  .item-name { font-weight: 600; font-size: 14px; line-height: 1.3; }
+  .item-desc { color: var(--sage); font-size: 12px; margin-top: 2px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .item-price { font-weight: 700; font-size: 15px; color: var(--charcoal); margin-top: 4px; }
+  .item-price span { color: var(--sage); font-weight: 400; font-size: 12px; }
+  .veg-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 4px; flex-shrink: 0; }
+  .veg { background: #16A34A; }
+  .nonveg { background: #DC2626; }
+  .oos-badge { display: none; background: #FEE2E2; color: #DC2626; font-size: 10px; font-weight: 600; padding: 2px 6px; border-radius: 4px; margin-top: 4px; }
+  .popular-tag { background: linear-gradient(90deg, var(--gold), #F97316); color: white; font-size: 9px; font-weight: 700; padding: 2px 6px; border-radius: 4px; letter-spacing: 0.5px; text-transform: uppercase; }
+
+  /* ── Empty state ── */
+  #emptyState { display: none; text-align: center; padding: 60px 20px; }
+  #emptyState .emoji { font-size: 48px; }
+  #emptyState p { color: var(--sage); font-size: 14px; margin-top: 8px; }
+
+  /* ── FAB buttons ── */
+  .fab-group { position: fixed; bottom: 24px; right: 16px; display: flex; flex-direction: column; gap: 10px; z-index: 100; }
+  .fab { display: flex; align-items: center; gap: 8px; padding: 12px 18px; border-radius: 50px; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; box-shadow: 0 4px 20px rgba(0,0,0,0.18); transition: all 0.2s; border: none; }
+  .fab:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.22); }
+  .fab-whatsapp { background: #25D366; color: white; }
+  .fab-call { background: var(--charcoal); color: white; }
+
+  /* ── Footer ── */
+  footer { background: var(--charcoal); color: #9CA3AF; text-align: center; padding: 20px 16px; font-size: 12px; margin-bottom: 80px; }
+  footer strong { color: var(--gold); font-family: 'Playfair Display', serif; }
+
+  /* ── Admin link ── */
+  .admin-link { display: block; text-align: center; padding: 10px; background: #F9FAFB; font-size: 11px; color: #9CA3AF; text-decoration: none; letter-spacing: 1px; }
+  .admin-link:hover { color: var(--charcoal); }
+
+  /* ── Animations ── */
+  @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  .menu-card { animation: fadeSlideUp 0.3s ease both; }
+
+  /* hide categories with no visible items */
+  .category-section { background: white; margin-top: 8px; }
+  .category-section:first-child { margin-top: 0; }
+
+  .results-count { font-size: 12px; color: var(--sage); padding: 8px 16px 0; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════ HEADER ═══════════════════════════════ -->
+<header class="site-header">
+  <div class="max-w-3xl mx-auto">
+    <div class="flex items-center gap-4 mb-4">
+      <div class="logo-ring">SG</div>
+      <div>
+        <div class="restaurant-name">Spice Garden</div>
+        <div class="tagline">Authentic Indian Cuisine</div>
+      </div>
+    </div>
+    <div class="header-meta flex flex-wrap gap-x-4 gap-y-1">
+      <span>📍 12, MG Road, Civil Lines, Raipur, CG 492001</span>
+      <span>🕐 Open: 11 AM – 11 PM</span>
+      <span>⭐ 4.7 · 500+ Reviews</span>
+    </div>
+  </div>
+</header>
+
+<!-- ═══════════════════════════════ STICKY BAR ═══════════════════════════ -->
+<div class="sticky-bar">
+  <div class="max-w-3xl mx-auto px-4 pt-3 pb-1">
+    <div class="search-wrap">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+      </svg>
+      <input type="text" id="searchInput" placeholder="Search dishes, eg. paneer, biryani…" oninput="filterMenu()">
+    </div>
+  </div>
+  <div class="max-w-3xl mx-auto px-4 py-2">
+    <div class="cat-scroll" id="catPills">
+      <button class="cat-pill active" onclick="setCategory('all', this)">🍽 All</button>
+      <button class="cat-pill" onclick="setCategory('starters', this)">🥗 Starters</button>
+      <button class="cat-pill" onclick="setCategory('main', this)">🍛 Main Course</button>
+      <button class="cat-pill" onclick="setCategory('breads', this)">🫓 Breads</button>
+      <button class="cat-pill" onclick="setCategory('rice', this)">🍚 Rice</button>
+      <button class="cat-pill" onclick="setCategory('chinese', this)">🥡 Chinese</button>
+      <button class="cat-pill" onclick="setCategory('beverages', this)">🥤 Beverages</button>
+      <button class="cat-pill" onclick="setCategory('desserts', this)">🍮 Desserts</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ MENU ═════════════════════════════════ -->
+<main class="max-w-3xl mx-auto pb-4" id="menuMain">
+  <div id="resultsCount" class="results-count"></div>
+  <div id="emptyState">
+    <div class="emoji">🔍</div>
+    <div style="font-size:18px; font-weight:600; margin-top:8px;">No dishes found</div>
+    <p>Try a different search term or category</p>
+  </div>
+  <div id="menuSections"></div>
+</main>
+
+<!-- ════════ QR CODE SECTION ════════ -->
+<section style="background:white; margin-top:8px; padding:28px 20px; text-align:center; border-top:3px solid #F59E0B;">
+  <div style="max-width:320px; margin:0 auto;">
+    <div style="font-size:11px; font-weight:700; letter-spacing:2px; color:#F59E0B; text-transform:uppercase; margin-bottom:6px;">Share This Menu</div>
+    <div style="font-family:'Playfair Display',serif; font-size:20px; font-weight:700; color:#1A1A1A; margin-bottom:4px;">Scan &amp; Order</div>
+    <div style="font-size:13px; color:#6B7280; margin-bottom:18px;">Scan this QR code to open our digital menu on your phone</div>
+    <div id="menuQRCode" style="display:inline-block; padding:14px; background:white; border-radius:14px; box-shadow:0 4px 20px rgba(0,0,0,0.10); border:1.5px solid #F3F4F6; margin-bottom:14px;"></div>
+    <div style="font-size:12px; color:#9CA3AF; margin-bottom:16px;">📱 Point your camera at the QR code</div>
+    <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+      <button onclick="downloadMenuQR()" style="padding:9px 18px; background:#1A1A1A; color:white; border:none; border-radius:8px; font-size:12px; font-weight:600; cursor:pointer; font-family:'Inter',sans-serif;">⬇ Download QR</button>
+      <button onclick="shareMenu()" id="shareBtn" style="padding:9px 18px; background:#F59E0B; color:white; border:none; border-radius:8px; font-size:12px; font-weight:600; cursor:pointer; font-family:'Inter',sans-serif; display:none;">↗ Share Menu</button>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <strong>Spice Garden</strong><br>
+  📞 +91 98765 43210 &nbsp;|&nbsp; 📍 12 MG Road, Raipur<br>
+  <span style="margin-top:6px; display:block">Made with ❤️ · Digital Menu by <strong>GetMyWebsite.in</strong></span>
+</footer>
+<a href="admin.html" class="admin-link">⚙ RESTAURANT ADMIN</a>
+
+<!-- ═══════════════════════════════ FAB BUTTONS ══════════════════════════ -->
+<div class="fab-group">
+  <a href="https://wa.me/919876543210?text=Hi!%20I%20would%20like%20to%20order%20from%20Spice%20Garden" target="_blank" class="fab fab-whatsapp">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.127.555 4.126 1.529 5.859L.057 23.428a.5.5 0 0 0 .515.572l5.752-1.506A11.95 11.95 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.927 0-3.73-.5-5.3-1.374l-.38-.22-3.933 1.03 1.05-3.837-.245-.396A9.93 9.93 0 0 1 2 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
+    Order on WhatsApp
+  </a>
+  <a href="tel:+919876543210" class="fab fab-call">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.41 2 2 0 0 1 3.6 1.23h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.82a16 16 0 0 0 6.18 6.18l.96-.96a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+    Call Us
+  </a>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+//  MENU DATA  –  Edit this JSON or manage via Admin panel
+// ═══════════════════════════════════════════════════════════
+const DEFAULT_MENU = [
+  // ─── STARTERS ───
+  { id:1, category:'starters', name:'Veg Spring Rolls', desc:'Crispy rolls stuffed with seasoned cabbage, carrots and bell peppers. Served with sweet chilli sauce.', price:160, emoji:'🥢', veg:true, popular:true, oos:false },
+  { id:2, category:'starters', name:'Paneer Tikka', desc:'Marinated paneer cubes grilled in tandoor with capsicum and onions. Served with mint chutney.', price:280, emoji:'🔥', veg:true, popular:true, oos:false },
+  { id:3, category:'starters', name:'Chicken Malai Tikka', desc:'Tender chicken pieces marinated in cream, cheese and mild spices, slow-grilled to perfection.', price:320, emoji:'🍗', veg:false, popular:false, oos:false },
+  { id:4, category:'starters', name:'Hara Bhara Kabab', desc:'Crispy patties made from fresh spinach, peas, potatoes and aromatic spices.', price:180, emoji:'🌿', veg:true, popular:false, oos:false },
+  { id:5, category:'starters', name:'Chicken Lollipop (6pcs)', desc:'Juicy chicken wings shaped into lollipops, fried golden and tossed in spicy sauce.', price:260, emoji:'🍖', veg:false, popular:true, oos:false },
+  { id:6, category:'starters', name:'Mushroom Crispy', desc:'Fresh mushrooms battered in spicy flour coating and deep fried. Served with schezwan dip.', price:210, emoji:'🍄', veg:true, popular:false, oos:false },
+
+  // ─── MAIN COURSE ───
+  { id:7, category:'main', name:'Dal Makhani', desc:'Black lentils slow-cooked overnight with butter, cream and tomatoes. A Punjabi classic.', price:220, emoji:'🫕', veg:true, popular:true, oos:false },
+  { id:8, category:'main', name:'Paneer Butter Masala', desc:'Cottage cheese cubes in rich tomato-butter gravy with cashew paste and aromatic spices.', price:280, emoji:'🧀', veg:true, popular:true, oos:false },
+  { id:9, category:'main', name:'Butter Chicken', desc:'Tender chicken in velvety tomato-butter sauce — mildly spiced, rich and indulgent.', price:320, emoji:'🍛', veg:false, popular:true, oos:false },
+  { id:10, category:'main', name:'Mutton Rogan Josh', desc:'Slow-cooked succulent mutton in Kashmiri spice blend. Bold flavours, tender meat.', price:420, emoji:'🥘', veg:false, popular:false, oos:false },
+  { id:11, category:'main', name:'Palak Paneer', desc:'Fresh cottage cheese in smooth spinach gravy, lightly seasoned with garlic and garam masala.', price:250, emoji:'🌱', veg:true, popular:false, oos:false },
+  { id:12, category:'main', name:'Kadhai Chicken', desc:'Chicken cooked in iron kadhai with bell peppers, onions and freshly ground spices.', price:340, emoji:'🍲', veg:false, popular:false, oos:false },
+  { id:13, category:'main', name:'Shahi Paneer', desc:'Paneer in royal mughlai gravy made with saffron, dry fruits, cream and mild spices.', price:290, emoji:'👑', veg:true, popular:false, oos:true },
+
+  // ─── BREADS ───
+  { id:14, category:'breads', name:'Butter Naan', desc:'Soft tandoor-baked flatbread with generous butter. Perfect with any curry.', price:60, emoji:'🫓', veg:true, popular:true, oos:false },
+  { id:15, category:'breads', name:'Garlic Naan', desc:'Tandoor naan topped with minced garlic, butter and fresh coriander.', price:70, emoji:'🧄', veg:true, popular:false, oos:false },
+  { id:16, category:'breads', name:'Lachha Paratha', desc:'Flaky whole wheat layered bread from tandoor. Light, crispy and buttery.', price:65, emoji:'🌾', veg:true, popular:false, oos:false },
+  { id:17, category:'breads', name:'Stuffed Kulcha', desc:'Soft bread stuffed with spiced potato filling, baked in tandoor. Served with chhole.', price:80, emoji:'🥙', veg:true, popular:false, oos:false },
+  { id:18, category:'breads', name:'Missi Roti', desc:'Nutritious flatbread made from gram flour and wheat, flavoured with ajwain and spices.', price:55, emoji:'🫓', veg:true, popular:false, oos:false },
+
+  // ─── RICE ───
+  { id:19, category:'rice', name:'Veg Biryani', desc:'Aromatic basmati rice slow-cooked with seasonal vegetables, whole spices and saffron. Served with raita.', price:220, emoji:'🍚', veg:true, popular:true, oos:false },
+  { id:20, category:'rice', name:'Chicken Biryani', desc:'Hyderabadi dum biryani — marinated chicken layered with saffron rice. A royal experience.', price:320, emoji:'🍗', veg:false, popular:true, oos:false },
+  { id:21, category:'rice', name:'Mutton Biryani', desc:'Tender mutton pieces with aromatic dum-cooked basmati rice and caramelised onions.', price:420, emoji:'🥩', veg:false, popular:false, oos:false },
+  { id:22, category:'rice', name:'Jeera Rice', desc:'Fragrant basmati rice tempered with cumin seeds and fresh ghee. Simple and satisfying.', price:140, emoji:'✨', veg:true, popular:false, oos:false },
+  { id:23, category:'rice', name:'Peas Pulao', desc:'Light basmati pilaf with green peas, whole spices and caramelised onions.', price:160, emoji:'🌿', veg:true, popular:false, oos:false },
+
+  // ─── CHINESE ───
+  { id:24, category:'chinese', name:'Veg Fried Rice', desc:'Wok-tossed basmati rice with mixed vegetables, egg-free, light soy and aromatics.', price:180, emoji:'🥡', veg:true, popular:false, oos:false },
+  { id:25, category:'chinese', name:'Chicken Fried Rice', desc:'Classic Chinese-style fried rice with chicken, spring onions and oyster sauce.', price:220, emoji:'🍳', veg:false, popular:true, oos:false },
+  { id:26, category:'chinese', name:'Veg Hakka Noodles', desc:'Hand-pulled noodles stir-fried with crisp vegetables in light Indo-Chinese sauce.', price:170, emoji:'🍜', veg:true, popular:false, oos:false },
+  { id:27, category:'chinese', name:'Chilli Paneer', desc:'Crispy paneer tossed in tangy schezwan sauce with onions and capsicum.', price:250, emoji:'🌶', veg:true, popular:true, oos:false },
+  { id:28, category:'chinese', name:'Chicken Manchurian', desc:'Soft chicken balls in rich Manchurian gravy — tangy, spicy, irresistible.', price:280, emoji:'🍢', veg:false, popular:false, oos:false },
+
+  // ─── BEVERAGES ───
+  { id:29, category:'beverages', name:'Mango Lassi', desc:'Chilled blended yoghurt with fresh Alphonso mango pulp and a pinch of cardamom.', price:120, emoji:'🥭', veg:true, popular:true, oos:false },
+  { id:30, category:'beverages', name:'Masala Chai', desc:'Spiced milk tea brewed with ginger, cardamom, clove and cinnamon. Our signature brew.', price:60, emoji:'☕', veg:true, popular:true, oos:false },
+  { id:31, category:'beverages', name:'Virgin Mojito', desc:'Fresh mint, lime, sugar syrup topped with sparkling water. Refreshing and zingy.', price:110, emoji:'🌿', veg:true, popular:false, oos:false },
+  { id:32, category:'beverages', name:'Cold Coffee', desc:'Blended chilled coffee with milk and ice cream. Perfectly sweet and creamy.', price:130, emoji:'☕', veg:true, popular:false, oos:false },
+  { id:33, category:'beverages', name:'Watermelon Juice', desc:'Fresh seasonal watermelon blended with a dash of black salt and lime.', price:100, emoji:'🍉', veg:true, popular:false, oos:false },
+  { id:34, category:'beverages', name:'Buttermilk (Chaas)', desc:'Traditional salted yoghurt drink with cumin, curry leaves and ginger. Great digestive.', price:70, emoji:'🥛', veg:true, popular:false, oos:false },
+
+  // ─── DESSERTS ───
+  { id:35, category:'desserts', name:'Gulab Jamun (2pcs)', desc:'Melt-in-mouth milk solid dumplings soaked in rose-scented sugar syrup. Served warm.', price:110, emoji:'🍮', veg:true, popular:true, oos:false },
+  { id:36, category:'desserts', name:'Rasgulla (2pcs)', desc:'Soft spongy cottage cheese balls in light sugar syrup. A Bengali classic.', price:100, emoji:'🍡', veg:true, popular:false, oos:false },
+  { id:37, category:'desserts', name:'Gajar Ka Halwa', desc:'Slow-cooked carrot pudding with ghee, milk, sugar and dry fruits. A winter favourite.', price:140, emoji:'🥕', veg:true, popular:true, oos:false },
+  { id:38, category:'desserts', name:'Chocolate Brownie', desc:'Warm fudgy brownie with a scoop of vanilla ice cream and chocolate drizzle.', price:180, emoji:'🍫', veg:true, popular:false, oos:false },
+  { id:39, category:'desserts', name:'Kulfi Falooda', desc:'Traditional Indian ice cream with chilled rose falooda, basil seeds and vermicelli.', price:160, emoji:'🍦', veg:true, popular:true, oos:false },
+];
+
+const CATEGORIES = [
+  { key:'starters',  label:'Starters',    emoji:'🥗' },
+  { key:'main',      label:'Main Course', emoji:'🍛' },
+  { key:'breads',    label:'Breads',      emoji:'🫓' },
+  { key:'rice',      label:'Rice',        emoji:'🍚' },
+  { key:'chinese',   label:'Chinese',     emoji:'🥡' },
+  { key:'beverages', label:'Beverages',   emoji:'🥤' },
+  { key:'desserts',  label:'Desserts',    emoji:'🍮' },
+];
+
+// ─── State ───
+let activeCategory = 'all';
+let searchTerm = '';
+
+function getMenuData() {
+  try {
+    const saved = localStorage.getItem('spicegarden_menu');
+    return saved ? JSON.parse(saved) : DEFAULT_MENU;
+  } catch { return DEFAULT_MENU; }
+}
+
+function setCategory(cat, btn) {
+  activeCategory = cat;
+  document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  renderMenu();
+}
+
+function filterMenu() {
+  searchTerm = document.getElementById('searchInput').value.toLowerCase().trim();
+  renderMenu();
+}
+
+function renderMenu() {
+  const data = getMenuData();
+  const container = document.getElementById('menuSections');
+  const emptyState = document.getElementById('emptyState');
+  const resultsCount = document.getElementById('resultsCount');
+
+  const filtered = data.filter(item => {
+    const catMatch = activeCategory === 'all' || item.category === activeCategory;
+    const searchMatch = !searchTerm ||
+      item.name.toLowerCase().includes(searchTerm) ||
+      item.desc.toLowerCase().includes(searchTerm);
+    return catMatch && searchMatch;
+  });
+
+  container.innerHTML = '';
+
+  if (filtered.length === 0) {
+    emptyState.style.display = 'block';
+    resultsCount.textContent = '';
+    return;
+  }
+
+  emptyState.style.display = 'none';
+
+  if (searchTerm) {
+    resultsCount.textContent = `${filtered.length} result${filtered.length !== 1 ? 's' : ''} for "${searchTerm}"`;
+  } else {
+    resultsCount.textContent = '';
+  }
+
+  // Group by category
+  const catsToShow = activeCategory === 'all'
+    ? CATEGORIES.map(c => c.key)
+    : [activeCategory];
+
+  catsToShow.forEach(catKey => {
+    const items = filtered.filter(i => i.category === catKey);
+    if (!items.length) return;
+    const catMeta = CATEGORIES.find(c => c.key === catKey);
+
+    const section = document.createElement('div');
+    section.className = 'category-section';
+
+    const heading = document.createElement('div');
+    heading.className = 'section-heading';
+    heading.innerHTML = `<span class="section-emoji">${catMeta.emoji}</span>${catMeta.label}`;
+    section.appendChild(heading);
+
+    const grid = document.createElement('div');
+    grid.className = 'menu-grid';
+
+    items.forEach((item, idx) => {
+      const card = document.createElement('div');
+      card.className = `menu-card${item.oos ? ' out-of-stock' : ''}`;
+      card.style.animationDelay = `${idx * 0.04}s`;
+
+      card.innerHTML = `
+        <div class="food-img-placeholder">${item.emoji || '🍽'}</div>
+        <div class="card-body">
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <span class="veg-dot ${item.veg ? 'veg' : 'nonveg'}"></span>
+            <span class="item-name">${item.name}</span>
+            ${item.popular ? '<span class="popular-tag">⭐ Popular</span>' : ''}
+          </div>
+          <div class="item-desc">${item.desc}</div>
+          <div class="item-price">₹${item.price} <span>per serving</span></div>
+          <div class="oos-badge">Out of Stock</div>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+
+    section.appendChild(grid);
+    container.appendChild(section);
+  });
+}
+
+// Init
+document.addEventListener('DOMContentLoaded', () => {
+  if (!localStorage.getItem('spicegarden_menu')) {
+    localStorage.setItem('spicegarden_menu', JSON.stringify(DEFAULT_MENU));
+  }
+  renderMenu();
+  loadQRCode();
+});
+</script>
+
+<!-- QRCode library loaded after page -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" onload="initQR()" onerror="showQRFallback()"></script>
+<script>
+// ── QR Code generation ──
+function loadQRCode() {
+  // handled by onload above; call initQR once lib is ready
+}
+
+function initQR() {
+  const wrap = document.getElementById('menuQRCode');
+  if (!wrap) return;
+  wrap.innerHTML = '';
+
+  const url = window.location.href.split('?')[0].split('#')[0];
+
+  try {
+    new QRCode(wrap, {
+      text: url,
+      width: 180,
+      height: 180,
+      colorDark: '#1A1A1A',
+      colorLight: '#FFFFFF',
+      correctLevel: QRCode.CorrectLevel.H
+    });
+  } catch(e) {
+    showQRFallback();
+    return;
+  }
+
+  // Show share button if Web Share API available
+  if (navigator.share) {
+    document.getElementById('shareBtn').style.display = 'inline-block';
+  }
+}
+
+function showQRFallback() {
+  const wrap = document.getElementById('menuQRCode');
+  if (!wrap) return;
+  // Fallback: use Google Charts QR API
+  const url = encodeURIComponent(window.location.href.split('?')[0]);
+  wrap.innerHTML = `<img src="https://chart.googleapis.com/chart?cht=qr&chs=180x180&chl=${url}&choe=UTF-8" width="180" height="180" style="border-radius:8px;" alt="QR Code">`;
+}
+
+function downloadMenuQR() {
+  const wrap = document.getElementById('menuQRCode');
+  const canvas = wrap.querySelector('canvas');
+  const img = wrap.querySelector('img');
+
+  if (canvas) {
+    const a = document.createElement('a');
+    a.href = canvas.toDataURL('image/png');
+    a.download = 'spicegarden-menu-qr.png';
+    a.click();
+  } else if (img) {
+    // For fallback img (Google Charts), open in new tab for manual save
+    const a = document.createElement('a');
+    a.href = img.src;
+    a.target = '_blank';
+    a.download = 'spicegarden-menu-qr.png';
+    a.click();
+  }
+}
+
+async function shareMenu() {
+  try {
+    await navigator.share({
+      title: 'Spice Garden Menu',
+      text: 'View our digital menu 🍛',
+      url: window.location.href
+    });
+  } catch(e) {
+    // User cancelled or error — silently ignore
+  }
+}
+</script>
+</body>
+</html>

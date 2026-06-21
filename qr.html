@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QR Code Generator · Spice Garden Menu</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<!-- QR Code library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', sans-serif; background: #F3F4F6; min-height: 100vh; padding: 24px 16px; }
+
+  .page-header { max-width: 800px; margin: 0 auto 28px; }
+  .page-header h1 { font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 700; color: #1A1A1A; }
+  .page-header p { color: #6B7280; font-size: 14px; margin-top: 4px; }
+
+  /* URL input panel */
+  .url-panel { max-width: 800px; margin: 0 auto 28px; background: white; border-radius: 14px; border: 1.5px solid #E5E7EB; padding: 20px 24px; }
+  .url-panel label { font-size: 12px; font-weight: 600; color: #374151; display: block; margin-bottom: 6px; }
+  .url-row { display: flex; gap: 10px; }
+  .url-row input { flex: 1; padding: 10px 14px; border: 1.5px solid #E5E7EB; border-radius: 9px; font-size: 14px; font-family: 'Inter', sans-serif; outline: none; transition: border-color 0.2s; color: #1A1A1A; }
+  .url-row input:focus { border-color: #F59E0B; }
+  .btn { display: inline-flex; align-items: center; gap: 7px; padding: 10px 20px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; border: none; font-family: 'Inter', sans-serif; transition: all 0.15s; }
+  .btn-gold { background: #F59E0B; color: white; }
+  .btn-gold:hover { background: #D97706; }
+  .btn-dark { background: #1A1A1A; color: white; }
+  .btn-dark:hover { background: #333; }
+  .btn-ghost { background: white; color: #374151; border: 1.5px solid #E5E7EB; }
+  .btn-ghost:hover { border-color: #9CA3AF; }
+  .hint { font-size: 11px; color: #9CA3AF; margin-top: 8px; }
+
+  /* QR preview grid */
+  .preview-grid { max-width: 800px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
+
+  /* Single QR card */
+  .qr-card {
+    background: white;
+    border-radius: 16px;
+    border: 1.5px solid #E5E7EB;
+    overflow: hidden;
+    transition: box-shadow 0.2s;
+  }
+  .qr-card:hover { box-shadow: 0 8px 30px rgba(0,0,0,0.10); }
+  .qr-card-top { padding: 22px 22px 16px; text-align: center; }
+  .qr-card-top .restaurant-name { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 700; color: #1A1A1A; line-height: 1.2; }
+  .qr-card-top .tagline { font-size: 11px; color: #F59E0B; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; margin-top: 3px; }
+  .qr-wrap { display: flex; justify-content: center; margin: 12px 0; padding: 0 22px; }
+  .qr-wrap canvas, .qr-wrap img { border-radius: 8px; }
+  .scan-label { text-align: center; font-size: 13px; font-weight: 600; color: #374151; padding: 0 22px 6px; }
+  .scan-sub { text-align: center; font-size: 11px; color: #9CA3AF; padding: 0 22px 16px; }
+  .qr-card-footer { background: #1A1A1A; padding: 12px 22px; display: flex; align-items: center; justify-content: space-between; }
+  .qr-card-footer .address { font-size: 10px; color: #9CA3AF; line-height: 1.4; }
+  .qr-card-footer .phone { font-size: 12px; color: #F59E0B; font-weight: 600; }
+
+  /* Variants */
+  .qr-card.dark .qr-card-top { background: #1A1A1A; }
+  .qr-card.dark .restaurant-name { color: white; }
+  .qr-card.gold-border { border: 2px solid #F59E0B; }
+  .qr-card.gold-border .qr-card-top { background: linear-gradient(135deg, #1A1A1A 0%, #292929 100%); }
+  .qr-card.gold-border .restaurant-name { color: white; }
+
+  /* Print area */
+  .actions-bar { max-width: 800px; margin: 0 auto 24px; display: flex; gap: 10px; flex-wrap: wrap; }
+
+  /* Print styles */
+  @media print {
+    body { background: white; padding: 0; }
+    .url-panel, .page-header, .actions-bar, .no-print { display: none !important; }
+    .preview-grid { display: block; }
+    .qr-card { border: 1.5px solid #E5E7EB; break-inside: avoid; page-break-inside: avoid; margin-bottom: 20px; max-width: 280px; }
+  }
+
+  /* Style picker */
+  .style-tabs { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  .style-tab { padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 500; cursor: pointer; border: 1.5px solid #E5E7EB; background: white; color: #6B7280; transition: all 0.15s; }
+  .style-tab.active { background: #1A1A1A; color: white; border-color: #1A1A1A; }
+
+  /* Download button per card */
+  .card-actions { display: flex; justify-content: center; gap: 8px; padding: 0 22px 16px; }
+  .card-actions button { flex: 1; padding: 8px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; border: 1.5px solid #E5E7EB; background: white; color: #374151; font-family: 'Inter', sans-serif; transition: all 0.15s; }
+  .card-actions button:hover { background: #F9FAFB; border-color: #9CA3AF; }
+
+  .step-list { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+  .step { display: flex; gap: 12px; align-items: flex-start; }
+  .step-num { width: 24px; height: 24px; border-radius: 50%; background: #F59E0B; color: white; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+  .step-text { font-size: 13px; color: #374151; line-height: 1.5; }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1>📱 QR Code Generator</h1>
+  <p>Generate a scannable QR code for your restaurant menu. Customers scan → menu opens instantly on their phone.</p>
+</div>
+
+<!-- URL Input -->
+<div class="url-panel">
+  <label>Your Menu URL (paste the full link where menu.html is hosted)</label>
+  <div class="url-row">
+    <input type="text" id="menuUrl" placeholder="https://yourdomain.com/menu.html" value="">
+    <button class="btn btn-gold" onclick="generateQR()">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+      Generate
+    </button>
+  </div>
+  <div class="hint">💡 Until you host the file, use <strong>file:///path/to/menu.html</strong> to test locally. For production, upload to a web server and paste the live URL above.</div>
+
+  <div class="style-tabs" id="styleTabs">
+    <div class="style-tab active" onclick="setStyle('classic',this)">Classic White</div>
+    <div class="style-tab" onclick="setStyle('dark',this)">Dark Theme</div>
+    <div class="style-tab" onclick="setStyle('gold',this)">Gold Border</div>
+  </div>
+
+  <div class="step-list" style="margin-top:18px; padding-top:14px; border-top:1px solid #F3F4F6;">
+    <div style="font-size:12px; font-weight:600; color:#374151; margin-bottom:4px;">HOW TO USE</div>
+    <div class="step"><div class="step-num">1</div><div class="step-text">Upload <strong>menu.html</strong> and <strong>admin.html</strong> to your web hosting</div></div>
+    <div class="step"><div class="step-num">2</div><div class="step-text">Paste the live URL above and click Generate</div></div>
+    <div class="step"><div class="step-num">3</div><div class="step-text">Download or print the QR card and place on each table</div></div>
+    <div class="step"><div class="step-num">4</div><div class="step-text">Customers scan with any camera app → menu opens instantly</div></div>
+  </div>
+</div>
+
+<!-- Actions -->
+<div class="actions-bar no-print">
+  <button class="btn btn-dark" onclick="window.print()">
+    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+    Print All Cards
+  </button>
+  <a href="menu.html" target="_blank" class="btn btn-ghost">
+    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+    Preview Menu
+  </a>
+  <a href="admin.html" class="btn btn-ghost">
+    ⚙ Admin Panel
+  </a>
+</div>
+
+<!-- QR Cards Preview -->
+<div class="preview-grid" id="qrGrid">
+  <!-- generated here -->
+</div>
+
+<script>
+let currentStyle = 'classic';
+let currentUrl = '';
+
+const RESTAURANT = {
+  name: 'Spice Garden',
+  tagline: 'Authentic Indian Cuisine',
+  address: '12, MG Road, Civil Lines, Raipur',
+  phone: '+91 98765 43210',
+};
+
+function setStyle(style, el) {
+  currentStyle = style;
+  document.querySelectorAll('.style-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  if (currentUrl) generateQR();
+}
+
+function generateQR() {
+  const url = document.getElementById('menuUrl').value.trim();
+  if (!url) {
+    alert('Please enter your menu URL first.');
+    document.getElementById('menuUrl').focus();
+    return;
+  }
+  currentUrl = url;
+
+  const grid = document.getElementById('qrGrid');
+  grid.innerHTML = '';
+
+  // Generate 3 table tent cards
+  const labels = ['Table 1', 'Table 2', 'All Tables'];
+  labels.forEach((label, i) => {
+    const card = buildQRCard(url, label, i);
+    grid.appendChild(card);
+  });
+}
+
+function buildQRCard(url, tableLabel, idx) {
+  const cardEl = document.createElement('div');
+  const styleClass = currentStyle === 'dark' ? 'dark' : currentStyle === 'gold' ? 'gold-border' : '';
+  cardEl.className = `qr-card ${styleClass}`;
+  cardEl.id = `qrCard${idx}`;
+
+  const isDark = currentStyle === 'dark' || currentStyle === 'gold';
+  const qrColor = isDark ? '#F59E0B' : '#1A1A1A';
+  const qrBg = '#FFFFFF';
+
+  cardEl.innerHTML = `
+    <div class="qr-card-top">
+      <div style="font-size:28px; margin-bottom:6px;">🌶</div>
+      <div class="restaurant-name">${RESTAURANT.name}</div>
+      <div class="tagline">${RESTAURANT.tagline}</div>
+    </div>
+    <div class="qr-wrap" id="qrWrap${idx}"></div>
+    <div class="scan-label">📱 Scan to View Menu</div>
+    <div class="scan-sub">Point your phone camera at the QR code</div>
+    <div class="card-actions">
+      <button onclick="downloadQR(${idx}, '${tableLabel}')">⬇ Download PNG</button>
+    </div>
+    <div class="qr-card-footer">
+      <div class="address">📍 ${RESTAURANT.address}<br>${tableLabel}</div>
+      <div class="phone">${RESTAURANT.phone}</div>
+    </div>
+  `;
+
+  // Generate QR after appending to DOM
+  setTimeout(() => {
+    const wrap = document.getElementById(`qrWrap${idx}`);
+    wrap.innerHTML = '';
+    try {
+      new QRCode(wrap, {
+        text: url,
+        width: 180,
+        height: 180,
+        colorDark: qrColor,
+        colorLight: qrBg,
+        correctLevel: QRCode.CorrectLevel.H,
+      });
+    } catch (e) {
+      wrap.innerHTML = `<div style="width:180px;height:180px;display:flex;align-items:center;justify-content:center;background:#F9FAFB;border-radius:8px;font-size:12px;color:#6B7280;text-align:center;padding:16px;">QR will appear<br>after URL is set</div>`;
+    }
+  }, 50);
+
+  return cardEl;
+}
+
+function downloadQR(idx, label) {
+  const wrap = document.getElementById(`qrWrap${idx}`);
+  const canvas = wrap.querySelector('canvas');
+  const img = wrap.querySelector('img');
+
+  let dataUrl;
+  if (canvas) {
+    dataUrl = canvas.toDataURL('image/png');
+  } else if (img) {
+    // For img fallback, create a canvas
+    const c = document.createElement('canvas');
+    c.width = img.naturalWidth; c.height = img.naturalHeight;
+    c.getContext('2d').drawImage(img, 0, 0);
+    dataUrl = c.toDataURL('image/png');
+  } else {
+    alert('QR code not yet generated. Enter a URL first.');
+    return;
+  }
+
+  const a = document.createElement('a');
+  a.href = dataUrl;
+  a.download = `spicegarden-qr-${label.replace(/\s/g,'-').toLowerCase()}.png`;
+  a.click();
+}
+
+// Auto-generate with a demo URL on load
+window.addEventListener('DOMContentLoaded', () => {
+  // Pre-fill with the local file path as placeholder
+  const urlInput = document.getElementById('menuUrl');
+  // Try to guess the local path
+  const localPath = window.location.href.replace('qr.html', 'menu.html');
+  urlInput.value = localPath;
+  currentUrl = localPath;
+  generateQR();
+});
+</script>
+</body>
+</html>

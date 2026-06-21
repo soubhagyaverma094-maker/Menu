@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard · Spice Garden</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root {
+    --gold: #F59E0B;
+    --charcoal: #1A1A1A;
+    --surface: #F9FAFB;
+    --border: #E5E7EB;
+    --red: #DC2626;
+    --green: #16A34A;
+  }
+  * { box-sizing: border-box; }
+  body { font-family: 'Inter', sans-serif; background: #F3F4F6; color: var(--charcoal); margin: 0; min-height: 100vh; }
+
+  /* Sidebar */
+  .sidebar { width: 240px; background: var(--charcoal); min-height: 100vh; position: fixed; top: 0; left: 0; z-index: 40; }
+  .sidebar-logo { padding: 20px; border-bottom: 1px solid #333; }
+  .sidebar-logo h1 { font-family: 'Playfair Display', serif; font-size: 18px; color: white; margin: 0; }
+  .sidebar-logo p { font-size: 11px; color: var(--gold); margin: 2px 0 0; letter-spacing: 1px; text-transform: uppercase; }
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 11px 20px; color: #9CA3AF; font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.15s; text-decoration: none; }
+  .nav-item:hover, .nav-item.active { background: rgba(245,158,11,0.12); color: var(--gold); }
+  .nav-item svg { flex-shrink: 0; }
+  .nav-section { padding: 16px 20px 6px; font-size: 10px; color: #4B5563; letter-spacing: 1.5px; text-transform: uppercase; }
+
+  /* Main */
+  .main-content { margin-left: 240px; min-height: 100vh; }
+  .topbar { background: white; border-bottom: 1px solid var(--border); padding: 14px 24px; display: flex; align-items: center; justify-between; gap: 12px; }
+  .topbar h2 { font-size: 18px; font-weight: 600; margin: 0; flex: 1; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 18px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; border: none; transition: all 0.15s; font-family: 'Inter', sans-serif; }
+  .btn-gold { background: var(--gold); color: white; }
+  .btn-gold:hover { background: #D97706; }
+  .btn-ghost { background: white; color: var(--charcoal); border: 1.5px solid var(--border); }
+  .btn-ghost:hover { border-color: #9CA3AF; }
+  .btn-red { background: var(--red); color: white; }
+  .btn-red:hover { background: #B91C1C; }
+  .btn-green { background: var(--green); color: white; }
+
+  /* Stats */
+  .stat-card { background: white; border-radius: 12px; padding: 20px; border: 1px solid var(--border); }
+  .stat-num { font-size: 28px; font-weight: 700; font-family: 'Playfair Display', serif; }
+  .stat-label { font-size: 12px; color: #6B7280; margin-top: 2px; }
+  .stat-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 20px; margin-top: 6px; }
+
+  /* Table */
+  .table-card { background: white; border-radius: 12px; border: 1px solid var(--border); overflow: hidden; }
+  .table-header { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .table-header h3 { font-size: 15px; font-weight: 600; margin: 0; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-size: 11px; font-weight: 600; color: #6B7280; text-transform: uppercase; letter-spacing: 0.5px; padding: 10px 16px; background: #F9FAFB; border-bottom: 1px solid var(--border); }
+  td { padding: 12px 16px; border-bottom: 1px solid #F3F4F6; font-size: 13px; vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #FAFAFA; }
+
+  .badge { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+  .badge-green { background: #DCFCE7; color: #15803D; }
+  .badge-red { background: #FEE2E2; color: #DC2626; }
+  .badge-yellow { background: #FEF9C3; color: #854D0E; }
+  .badge-blue { background: #DBEAFE; color: #1D4ED8; }
+
+  .veg-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .veg { background: #16A34A; }
+  .nonveg { background: #DC2626; }
+
+  /* Modal */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1000; display: none; align-items: center; justify-content: center; padding: 16px; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: white; border-radius: 16px; width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto; }
+  .modal-header { padding: 20px 24px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .modal-header h3 { font-size: 17px; font-weight: 700; margin: 0; }
+  .modal-body { padding: 20px 24px; }
+  .modal-footer { padding: 16px 24px; border-top: 1px solid var(--border); display: flex; gap: 10px; justify-content: flex-end; }
+  .close-btn { background: none; border: none; font-size: 20px; cursor: pointer; color: #6B7280; padding: 4px; }
+  .close-btn:hover { color: var(--charcoal); }
+
+  label { display: block; font-size: 12px; font-weight: 600; color: #374151; margin-bottom: 5px; }
+  input[type=text], input[type=number], select, textarea {
+    width: 100%; border: 1.5px solid var(--border); border-radius: 8px; padding: 9px 12px;
+    font-size: 13px; font-family: 'Inter', sans-serif; outline: none; transition: border-color 0.15s;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--gold); }
+  textarea { resize: vertical; min-height: 70px; }
+
+  .form-group { margin-bottom: 14px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  /* Search in admin */
+  .admin-search { position: relative; }
+  .admin-search svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: #9CA3AF; }
+  .admin-search input { padding-left: 34px; max-width: 240px; }
+
+  /* Toggle switch */
+  .toggle { position: relative; display: inline-block; width: 40px; height: 22px; }
+  .toggle input { opacity: 0; width: 0; height: 0; }
+  .slider { position: absolute; cursor: pointer; inset: 0; background: #D1D5DB; border-radius: 22px; transition: 0.2s; }
+  .slider::before { content:''; position: absolute; width: 16px; height: 16px; left: 3px; bottom: 3px; background: white; border-radius: 50%; transition: 0.2s; }
+  input:checked + .slider { background: var(--green); }
+  input:checked + .slider::before { transform: translateX(18px); }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); transition: transform 0.3s; }
+    .sidebar.open { transform: translateX(0); }
+    .main-content { margin-left: 0; }
+    .mobile-menu-btn { display: flex; }
+    .form-row { grid-template-columns: 1fr; }
+    .overflow-x-auto { overflow-x: auto; }
+  }
+  @media (min-width: 769px) {
+    .mobile-menu-btn { display: none; }
+  }
+
+  @keyframes slideIn { from { opacity:0; transform: translateY(-8px); } to { opacity:1; transform: translateY(0); } }
+  .modal.open { animation: slideIn 0.2s ease; }
+
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--charcoal); color: white; padding: 10px 20px; border-radius: 8px; font-size: 13px; font-weight: 500; z-index: 9999; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+
+  #mobileOverlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 35; }
+</style>
+</head>
+<body>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+<div id="mobileOverlay" onclick="closeMobileSidebar()"></div>
+
+<!-- ═══════════ SIDEBAR ═══════════ -->
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <h1>🌶 Spice Garden</h1>
+    <p>Restaurant Admin</p>
+  </div>
+
+  <div class="nav-section">Menu</div>
+  <a class="nav-item active" onclick="showView('menu')" href="#">
+    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2"/></svg>
+    Menu Items
+  </a>
+  <a class="nav-item" onclick="showView('categories')" href="#">
+    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    Categories
+  </a>
+
+  <div class="nav-section">Settings</div>
+  <a class="nav-item" onclick="showView('settings')" href="#">
+    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+    Restaurant Info
+  </a>
+  <a class="nav-item" href="menu.html" target="_blank">
+    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+    Preview Menu
+  </a>
+
+  <div style="padding:20px; margin-top:auto; border-top:1px solid #333; position:absolute; bottom:0; width:100%;">
+    <div style="font-size:11px; color:#4B5563;">Powered by</div>
+    <div style="font-size:13px; color:var(--gold); font-weight:600;">GetMyWebsite.in</div>
+    <div style="font-size:11px; color:#4B5563; margin-top:2px;">Digital Menu v1.0</div>
+  </div>
+</nav>
+
+<!-- ═══════════ MAIN ═══════════ -->
+<div class="main-content">
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <button class="mobile-menu-btn btn btn-ghost" style="padding:8px;" onclick="toggleMobileSidebar()">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <h2 id="viewTitle">Menu Items</h2>
+    <button class="btn btn-gold" onclick="openAddModal()">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Add Item
+    </button>
+  </div>
+
+  <!-- Page: Menu Items -->
+  <div id="viewMenu" class="p-6">
+    <!-- Stats -->
+    <div class="grid grid-cols-2 gap-4 mb-6" style="grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));">
+      <div class="stat-card">
+        <div class="stat-num" id="statTotal">–</div>
+        <div class="stat-label">Total Items</div>
+        <div class="stat-badge" style="background:#DBEAFE; color:#1D4ED8;">🍽 All dishes</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="statAvail">–</div>
+        <div class="stat-label">Available</div>
+        <div class="stat-badge badge-green">✓ In stock</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="statOOS">–</div>
+        <div class="stat-label">Out of Stock</div>
+        <div class="stat-badge badge-red">✕ Unavailable</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="statPopular">–</div>
+        <div class="stat-label">Popular</div>
+        <div class="stat-badge badge-yellow">⭐ Featured</div>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div class="table-card">
+      <div class="table-header">
+        <h3>All Menu Items</h3>
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <div class="admin-search">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            <input type="text" placeholder="Search…" oninput="renderTable(this.value)" style="max-width:200px; padding:7px 10px 7px 30px;">
+          </div>
+          <select id="catFilter" onchange="renderTable()" style="padding:7px 12px; font-size:13px; border:1.5px solid var(--border); border-radius:8px; outline:none; max-width:160px;">
+            <option value="">All Categories</option>
+            <option value="starters">Starters</option>
+            <option value="main">Main Course</option>
+            <option value="breads">Breads</option>
+            <option value="rice">Rice</option>
+            <option value="chinese">Chinese</option>
+            <option value="beverages">Beverages</option>
+            <option value="desserts">Desserts</option>
+          </select>
+          <button class="btn btn-ghost" onclick="resetToDefault()" style="font-size:12px; padding:7px 12px; color:#9CA3AF;">↺ Reset</button>
+        </div>
+      </div>
+      <div class="overflow-x-auto">
+        <table>
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Category</th>
+              <th>Price</th>
+              <th>Type</th>
+              <th>Status</th>
+              <th>Popular</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="menuTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Page: Categories -->
+  <div id="viewCategories" class="p-6" style="display:none;">
+    <div class="table-card">
+      <div class="table-header"><h3>Categories</h3></div>
+      <div style="padding:20px;">
+        <div id="catGrid" class="grid gap-3" style="grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Page: Settings -->
+  <div id="viewSettings" class="p-6" style="display:none;">
+    <div class="table-card" style="max-width:600px;">
+      <div class="table-header"><h3>Restaurant Information</h3></div>
+      <div class="modal-body">
+        <div class="form-group"><label>Restaurant Name</label><input type="text" id="sName" value="Spice Garden"></div>
+        <div class="form-group"><label>Tagline</label><input type="text" id="sTagline" value="Authentic Indian Cuisine"></div>
+        <div class="form-group"><label>Phone Number</label><input type="text" id="sPhone" value="+91 98765 43210"></div>
+        <div class="form-group"><label>WhatsApp Number (with country code, no spaces)</label><input type="text" id="sWA" value="919876543210"></div>
+        <div class="form-group"><label>Address</label><textarea id="sAddress">12, MG Road, Civil Lines, Raipur, CG 492001</textarea></div>
+        <div class="form-group"><label>Opening Hours</label><input type="text" id="sHours" value="11 AM – 11 PM"></div>
+        <div class="modal-footer" style="padding:16px 0 0; border:none;">
+          <button class="btn btn-gold" onclick="saveSettings()">Save Changes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ ADD/EDIT MODAL ═══════════ -->
+<div class="modal-overlay" id="itemModal">
+  <div class="modal" id="itemModalContent">
+    <div class="modal-header">
+      <h3 id="modalTitle">Add Menu Item</h3>
+      <button class="close-btn" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="editId">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Item Name *</label>
+          <input type="text" id="iName" placeholder="e.g. Paneer Butter Masala">
+        </div>
+        <div class="form-group">
+          <label>Category *</label>
+          <select id="iCat">
+            <option value="starters">Starters</option>
+            <option value="main">Main Course</option>
+            <option value="breads">Breads</option>
+            <option value="rice">Rice</option>
+            <option value="chinese">Chinese</option>
+            <option value="beverages">Beverages</option>
+            <option value="desserts">Desserts</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea id="iDesc" placeholder="Brief description of the dish…"></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Price (₹) *</label>
+          <input type="number" id="iPrice" placeholder="0" min="0">
+        </div>
+        <div class="form-group">
+          <label>Emoji Icon</label>
+          <input type="text" id="iEmoji" placeholder="🍛" maxlength="4">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Food Type</label>
+          <select id="iVeg">
+            <option value="true">🟢 Veg</option>
+            <option value="false">🔴 Non-Veg</option>
+          </select>
+        </div>
+        <div class="form-group" style="display:flex; align-items:center; gap:12px; padding-top:20px;">
+          <label style="margin:0;">Mark as Popular</label>
+          <label class="toggle">
+            <input type="checkbox" id="iPopular">
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+      <div class="form-group" style="display:flex; align-items:center; gap:12px;">
+        <label style="margin:0;">Out of Stock</label>
+        <label class="toggle">
+          <input type="checkbox" id="iOOS">
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-gold" onclick="saveItem()">Save Item</button>
+    </div>
+  </div>
+</div>
+
+<!-- Delete confirm -->
+<div class="modal-overlay" id="deleteModal">
+  <div class="modal" style="max-width:360px;">
+    <div class="modal-header">
+      <h3>Delete Item?</h3>
+      <button class="close-btn" onclick="document.getElementById('deleteModal').classList.remove('open')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="color:#6B7280; font-size:14px; margin:0;">This will permanently remove <strong id="deleteItemName"></strong> from the menu. This action cannot be undone.</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="document.getElementById('deleteModal').classList.remove('open')">Cancel</button>
+      <button class="btn btn-red" onclick="confirmDelete()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── Default Data (same as menu.html) ───
+const DEFAULT_MENU=[{id:1,category:'starters',name:'Veg Spring Rolls',desc:'Crispy rolls stuffed with seasoned cabbage, carrots and bell peppers. Served with sweet chilli sauce.',price:160,emoji:'🥢',veg:true,popular:true,oos:false},{id:2,category:'starters',name:'Paneer Tikka',desc:'Marinated paneer cubes grilled in tandoor with capsicum and onions. Served with mint chutney.',price:280,emoji:'🔥',veg:true,popular:true,oos:false},{id:3,category:'starters',name:'Chicken Malai Tikka',desc:'Tender chicken pieces marinated in cream, cheese and mild spices, slow-grilled to perfection.',price:320,emoji:'🍗',veg:false,popular:false,oos:false},{id:4,category:'starters',name:'Hara Bhara Kabab',desc:'Crispy patties made from fresh spinach, peas, potatoes and aromatic spices.',price:180,emoji:'🌿',veg:true,popular:false,oos:false},{id:5,category:'starters',name:'Chicken Lollipop (6pcs)',desc:'Juicy chicken wings shaped into lollipops, fried golden and tossed in spicy sauce.',price:260,emoji:'🍖',veg:false,popular:true,oos:false},{id:6,category:'starters',name:'Mushroom Crispy',desc:'Fresh mushrooms battered in spicy flour coating and deep fried. Served with schezwan dip.',price:210,emoji:'🍄',veg:true,popular:false,oos:false},{id:7,category:'main',name:'Dal Makhani',desc:'Black lentils slow-cooked overnight with butter, cream and tomatoes. A Punjabi classic.',price:220,emoji:'🫕',veg:true,popular:true,oos:false},{id:8,category:'main',name:'Paneer Butter Masala',desc:'Cottage cheese cubes in rich tomato-butter gravy with cashew paste and aromatic spices.',price:280,emoji:'🧀',veg:true,popular:true,oos:false},{id:9,category:'main',name:'Butter Chicken',desc:'Tender chicken in velvety tomato-butter sauce — mildly spiced, rich and indulgent.',price:320,emoji:'🍛',veg:false,popular:true,oos:false},{id:10,category:'main',name:'Mutton Rogan Josh',desc:'Slow-cooked succulent mutton in Kashmiri spice blend. Bold flavours, tender meat.',price:420,emoji:'🥘',veg:false,popular:false,oos:false},{id:11,category:'main',name:'Palak Paneer',desc:'Fresh cottage cheese in smooth spinach gravy, lightly seasoned with garlic and garam masala.',price:250,emoji:'🌱',veg:true,popular:false,oos:false},{id:12,category:'main',name:'Kadhai Chicken',desc:'Chicken cooked in iron kadhai with bell peppers, onions and freshly ground spices.',price:340,emoji:'🍲',veg:false,popular:false,oos:false},{id:13,category:'main',name:'Shahi Paneer',desc:'Paneer in royal mughlai gravy made with saffron, dry fruits, cream and mild spices.',price:290,emoji:'👑',veg:true,popular:false,oos:true},{id:14,category:'breads',name:'Butter Naan',desc:'Soft tandoor-baked flatbread with generous butter. Perfect with any curry.',price:60,emoji:'🫓',veg:true,popular:true,oos:false},{id:15,category:'breads',name:'Garlic Naan',desc:'Tandoor naan topped with minced garlic, butter and fresh coriander.',price:70,emoji:'🧄',veg:true,popular:false,oos:false},{id:16,category:'breads',name:'Lachha Paratha',desc:'Flaky whole wheat layered bread from tandoor. Light, crispy and buttery.',price:65,emoji:'🌾',veg:true,popular:false,oos:false},{id:17,category:'breads',name:'Stuffed Kulcha',desc:'Soft bread stuffed with spiced potato filling, baked in tandoor. Served with chhole.',price:80,emoji:'🥙',veg:true,popular:false,oos:false},{id:18,category:'breads',name:'Missi Roti',desc:'Nutritious flatbread made from gram flour and wheat, flavoured with ajwain and spices.',price:55,emoji:'🫓',veg:true,popular:false,oos:false},{id:19,category:'rice',name:'Veg Biryani',desc:'Aromatic basmati rice slow-cooked with seasonal vegetables, whole spices and saffron. Served with raita.',price:220,emoji:'🍚',veg:true,popular:true,oos:false},{id:20,category:'rice',name:'Chicken Biryani',desc:'Hyderabadi dum biryani — marinated chicken layered with saffron rice. A royal experience.',price:320,emoji:'🍗',veg:false,popular:true,oos:false},{id:21,category:'rice',name:'Mutton Biryani',desc:'Tender mutton pieces with aromatic dum-cooked basmati rice and caramelised onions.',price:420,emoji:'🥩',veg:false,popular:false,oos:false},{id:22,category:'rice',name:'Jeera Rice',desc:'Fragrant basmati rice tempered with cumin seeds and fresh ghee. Simple and satisfying.',price:140,emoji:'✨',veg:true,popular:false,oos:false},{id:23,category:'rice',name:'Peas Pulao',desc:'Light basmati pilaf with green peas, whole spices and caramelised onions.',price:160,emoji:'🌿',veg:true,popular:false,oos:false},{id:24,category:'chinese',name:'Veg Fried Rice',desc:'Wok-tossed basmati rice with mixed vegetables, egg-free, light soy and aromatics.',price:180,emoji:'🥡',veg:true,popular:false,oos:false},{id:25,category:'chinese',name:'Chicken Fried Rice',desc:'Classic Chinese-style fried rice with chicken, spring onions and oyster sauce.',price:220,emoji:'🍳',veg:false,popular:true,oos:false},{id:26,category:'chinese',name:'Veg Hakka Noodles',desc:'Hand-pulled noodles stir-fried with crisp vegetables in light Indo-Chinese sauce.',price:170,emoji:'🍜',veg:true,popular:false,oos:false},{id:27,category:'chinese',name:'Chilli Paneer',desc:'Crispy paneer tossed in tangy schezwan sauce with onions and capsicum.',price:250,emoji:'🌶',veg:true,popular:true,oos:false},{id:28,category:'chinese',name:'Chicken Manchurian',desc:'Soft chicken balls in rich Manchurian gravy — tangy, spicy, irresistible.',price:280,emoji:'🍢',veg:false,popular:false,oos:false},{id:29,category:'beverages',name:'Mango Lassi',desc:'Chilled blended yoghurt with fresh Alphonso mango pulp and a pinch of cardamom.',price:120,emoji:'🥭',veg:true,popular:true,oos:false},{id:30,category:'beverages',name:'Masala Chai',desc:'Spiced milk tea brewed with ginger, cardamom, clove and cinnamon. Our signature brew.',price:60,emoji:'☕',veg:true,popular:true,oos:false},{id:31,category:'beverages',name:'Virgin Mojito',desc:'Fresh mint, lime, sugar syrup topped with sparkling water. Refreshing and zingy.',price:110,emoji:'🌿',veg:true,popular:false,oos:false},{id:32,category:'beverages',name:'Cold Coffee',desc:'Blended chilled coffee with milk and ice cream. Perfectly sweet and creamy.',price:130,emoji:'☕',veg:true,popular:false,oos:false},{id:33,category:'beverages',name:'Watermelon Juice',desc:'Fresh seasonal watermelon blended with a dash of black salt and lime.',price:100,emoji:'🍉',veg:true,popular:false,oos:false},{id:34,category:'beverages',name:'Buttermilk (Chaas)',desc:'Traditional salted yoghurt drink with cumin, curry leaves and ginger. Great digestive.',price:70,emoji:'🥛',veg:true,popular:false,oos:false},{id:35,category:'desserts',name:'Gulab Jamun (2pcs)',desc:'Melt-in-mouth milk solid dumplings soaked in rose-scented sugar syrup. Served warm.',price:110,emoji:'🍮',veg:true,popular:true,oos:false},{id:36,category:'desserts',name:'Rasgulla (2pcs)',desc:'Soft spongy cottage cheese balls in light sugar syrup. A Bengali classic.',price:100,emoji:'🍡',veg:true,popular:false,oos:false},{id:37,category:'desserts',name:'Gajar Ka Halwa',desc:'Slow-cooked carrot pudding with ghee, milk, sugar and dry fruits. A winter favourite.',price:140,emoji:'🥕',veg:true,popular:true,oos:false},{id:38,category:'desserts',name:'Chocolate Brownie',desc:'Warm fudgy brownie with a scoop of vanilla ice cream and chocolate drizzle.',price:180,emoji:'🍫',veg:true,popular:false,oos:false},{id:39,category:'desserts',name:'Kulfi Falooda',desc:'Traditional Indian ice cream with chilled rose falooda, basil seeds and vermicelli.',price:160,emoji:'🍦',veg:true,popular:true,oos:false}];
+
+const CAT_LABELS = { starters:'Starters', main:'Main Course', breads:'Breads', rice:'Rice', chinese:'Chinese', beverages:'Beverages', desserts:'Desserts' };
+
+let deleteTargetId = null;
+
+// ─── Data helpers ───
+function getData() {
+  try { return JSON.parse(localStorage.getItem('spicegarden_menu') || '[]'); } catch { return []; }
+}
+function saveData(data) {
+  localStorage.setItem('spicegarden_menu', JSON.stringify(data));
+}
+function resetToDefault() {
+  if (!confirm('Reset menu to default sample data? All custom changes will be lost.')) return;
+  localStorage.setItem('spicegarden_menu', JSON.stringify(DEFAULT_MENU));
+  renderTable(); updateStats(); showToast('Menu reset to default ✓');
+}
+
+// ─── Views ───
+function showView(v) {
+  ['menu','categories','settings'].forEach(id => {
+    document.getElementById('view'+id.charAt(0).toUpperCase()+id.slice(1)).style.display = id===v ? 'block' : 'none';
+  });
+  const titles = { menu:'Menu Items', categories:'Categories', settings:'Restaurant Info' };
+  document.getElementById('viewTitle').textContent = titles[v] || '';
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+
+  if (v === 'categories') renderCategories();
+  closeMobileSidebar();
+}
+
+// ─── Stats ───
+function updateStats() {
+  const data = getData();
+  document.getElementById('statTotal').textContent = data.length;
+  document.getElementById('statAvail').textContent = data.filter(i => !i.oos).length;
+  document.getElementById('statOOS').textContent = data.filter(i => i.oos).length;
+  document.getElementById('statPopular').textContent = data.filter(i => i.popular).length;
+}
+
+// ─── Table ───
+function renderTable(searchVal) {
+  const search = (searchVal !== undefined ? searchVal : document.querySelector('.admin-search input')?.value || '').toLowerCase();
+  const catFilter = document.getElementById('catFilter')?.value || '';
+  const data = getData();
+
+  const filtered = data.filter(i => {
+    const s = !search || i.name.toLowerCase().includes(search) || i.desc.toLowerCase().includes(search);
+    const c = !catFilter || i.category === catFilter;
+    return s && c;
+  });
+
+  const tbody = document.getElementById('menuTable');
+  tbody.innerHTML = '';
+
+  if (!filtered.length) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#9CA3AF; padding:32px;">No items found</td></tr>`;
+    return;
+  }
+
+  filtered.forEach(item => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span style="font-size:22px;">${item.emoji || '🍽'}</span>
+          <div>
+            <div style="font-weight:600; font-size:13px;">${item.name}</div>
+            <div style="font-size:11px; color:#9CA3AF; max-width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${item.desc}</div>
+          </div>
+        </div>
+      </td>
+      <td><span class="badge badge-blue">${CAT_LABELS[item.category] || item.category}</span></td>
+      <td style="font-weight:700;">₹${item.price}</td>
+      <td><span class="veg-dot ${item.veg ? 'veg' : 'nonveg'}"></span> ${item.veg ? 'Veg' : 'Non-Veg'}</td>
+      <td>
+        <label class="toggle" title="Toggle stock status" onclick="toggleOOS(${item.id})">
+          <input type="checkbox" ${item.oos ? '' : 'checked'} readonly onclick="return false;">
+          <span class="slider"></span>
+        </label>
+        <div style="font-size:10px; color:#9CA3AF; margin-top:2px;">${item.oos ? 'Out of stock' : 'Available'}</div>
+      </td>
+      <td>
+        <label class="toggle" title="Toggle popular" onclick="togglePopular(${item.id})">
+          <input type="checkbox" ${item.popular ? 'checked' : ''} readonly onclick="return false;">
+          <span class="slider"></span>
+        </label>
+      </td>
+      <td>
+        <div style="display:flex; gap:6px;">
+          <button class="btn btn-ghost" style="padding:6px 12px; font-size:12px;" onclick="openEditModal(${item.id})">Edit</button>
+          <button class="btn btn-red" style="padding:6px 12px; font-size:12px; background:#FEE2E2; color:#DC2626;" onclick="openDeleteModal(${item.id}, '${item.name.replace(/'/g,"\\'")}')">Del</button>
+        </div>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function toggleOOS(id) {
+  const data = getData();
+  const item = data.find(i => i.id === id);
+  if (item) { item.oos = !item.oos; saveData(data); renderTable(); updateStats(); showToast(item.oos ? `"${item.name}" marked Out of Stock` : `"${item.name}" is now Available`); }
+}
+function togglePopular(id) {
+  const data = getData();
+  const item = data.find(i => i.id === id);
+  if (item) { item.popular = !item.popular; saveData(data); renderTable(); updateStats(); showToast(item.popular ? `"${item.name}" marked as Popular ⭐` : `Removed from Popular`); }
+}
+
+// ─── Modal ───
+function openAddModal() {
+  document.getElementById('modalTitle').textContent = 'Add Menu Item';
+  document.getElementById('editId').value = '';
+  ['iName','iDesc','iEmoji'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('iPrice').value = '';
+  document.getElementById('iCat').value = 'starters';
+  document.getElementById('iVeg').value = 'true';
+  document.getElementById('iPopular').checked = false;
+  document.getElementById('iOOS').checked = false;
+  document.getElementById('itemModal').classList.add('open');
+  document.getElementById('itemModalContent').classList.add('open');
+  document.getElementById('iName').focus();
+}
+function openEditModal(id) {
+  const item = getData().find(i => i.id === id);
+  if (!item) return;
+  document.getElementById('modalTitle').textContent = 'Edit Item';
+  document.getElementById('editId').value = id;
+  document.getElementById('iName').value = item.name;
+  document.getElementById('iDesc').value = item.desc;
+  document.getElementById('iPrice').value = item.price;
+  document.getElementById('iEmoji').value = item.emoji || '';
+  document.getElementById('iCat').value = item.category;
+  document.getElementById('iVeg').value = String(item.veg);
+  document.getElementById('iPopular').checked = item.popular;
+  document.getElementById('iOOS').checked = item.oos;
+  document.getElementById('itemModal').classList.add('open');
+  document.getElementById('itemModalContent').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('itemModal').classList.remove('open');
+}
+function saveItem() {
+  const name = document.getElementById('iName').value.trim();
+  const price = parseFloat(document.getElementById('iPrice').value);
+  if (!name) { alert('Please enter item name.'); return; }
+  if (isNaN(price) || price < 0) { alert('Please enter a valid price.'); return; }
+
+  const data = getData();
+  const editId = document.getElementById('editId').value;
+  const payload = {
+    name,
+    desc: document.getElementById('iDesc').value.trim(),
+    price,
+    emoji: document.getElementById('iEmoji').value.trim() || '🍽',
+    category: document.getElementById('iCat').value,
+    veg: document.getElementById('iVeg').value === 'true',
+    popular: document.getElementById('iPopular').checked,
+    oos: document.getElementById('iOOS').checked,
+  };
+
+  if (editId) {
+    const idx = data.findIndex(i => i.id === parseInt(editId));
+    if (idx !== -1) { data[idx] = { ...data[idx], ...payload }; }
+    showToast(`"${name}" updated ✓`);
+  } else {
+    const newId = data.length ? Math.max(...data.map(i => i.id)) + 1 : 1;
+    data.push({ id: newId, ...payload });
+    showToast(`"${name}" added ✓`);
+  }
+
+  saveData(data);
+  closeModal();
+  renderTable();
+  updateStats();
+}
+
+// ─── Delete ───
+function openDeleteModal(id, name) {
+  deleteTargetId = id;
+  document.getElementById('deleteItemName').textContent = `"${name}"`;
+  document.getElementById('deleteModal').classList.add('open');
+}
+function confirmDelete() {
+  const data = getData().filter(i => i.id !== deleteTargetId);
+  saveData(data);
+  document.getElementById('deleteModal').classList.remove('open');
+  renderTable();
+  updateStats();
+  showToast('Item deleted');
+}
+
+// ─── Categories view ───
+function renderCategories() {
+  const data = getData();
+  const grid = document.getElementById('catGrid');
+  const cats = [
+    {key:'starters',label:'Starters',emoji:'🥗'},
+    {key:'main',label:'Main Course',emoji:'🍛'},
+    {key:'breads',label:'Breads',emoji:'🫓'},
+    {key:'rice',label:'Rice',emoji:'🍚'},
+    {key:'chinese',label:'Chinese',emoji:'🥡'},
+    {key:'beverages',label:'Beverages',emoji:'🥤'},
+    {key:'desserts',label:'Desserts',emoji:'🍮'},
+  ];
+  grid.innerHTML = cats.map(c => {
+    const items = data.filter(i => i.category === c.key);
+    const avail = items.filter(i => !i.oos).length;
+    return `
+      <div style="border:1.5px solid #E5E7EB; border-radius:12px; padding:16px; background:#FAFAFA;">
+        <div style="font-size:28px; margin-bottom:6px;">${c.emoji}</div>
+        <div style="font-weight:700; font-size:14px;">${c.label}</div>
+        <div style="font-size:12px; color:#6B7280; margin-top:4px;">${items.length} items · ${avail} available</div>
+        <div style="margin-top:8px; background:#E5E7EB; border-radius:4px; height:4px;">
+          <div style="background:var(--gold); height:4px; border-radius:4px; width:${items.length ? (avail/items.length*100) : 0}%;"></div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ─── Settings ───
+function saveSettings() {
+  showToast('Settings saved! (Update restaurant info in menu.html for production) ✓');
+}
+
+// ─── Mobile ───
+function toggleMobileSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('mobileOverlay').style.display = document.getElementById('sidebar').classList.contains('open') ? 'block' : 'none';
+}
+function closeMobileSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('mobileOverlay').style.display = 'none';
+}
+
+// ─── Toast ───
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// ─── Init ───
+document.addEventListener('DOMContentLoaded', () => {
+  if (!localStorage.getItem('spicegarden_menu')) {
+    localStorage.setItem('spicegarden_menu', JSON.stringify(DEFAULT_MENU));
+  }
+  renderTable();
+  updateStats();
+});
+
+// Close modal on overlay click
+document.getElementById('itemModal').addEventListener('click', e => {
+  if (e.target === document.getElementById('itemModal')) closeModal();
+});
+</script>
+</body>
+</html>
